@@ -262,21 +262,46 @@ namespace FileBrowser.Controllers
             {
                 var sourcePath = _pathService.GetSafePath(relativePath);
 
-                // 🚫 ONLY VALIDATION NEEDED
+                // 🚫 Prevent invalid folder moves
                 if (IsInvalidMove(sourcePath, targetFolder))
                 {
                     return BadRequest("Cannot move or copy a folder into itself or its subdirectory.");
                 }
 
-                // File copy
-                if (System.IO.File.Exists(sourcePath))
+                // 🔁 CUT = MOVE
+                if (request.Mode == "cut")
                 {
-                    CopyFileWithRename(sourcePath, targetFolder);
+                    if (System.IO.File.Exists(sourcePath))
+                    {
+                        var fileName = Path.GetFileName(sourcePath);
+
+                        var finalName = GetNextAvailableFileName(targetFolder, fileName);
+
+                        var targetPath = Path.Combine(targetFolder, finalName);
+
+                        System.IO.File.Move(sourcePath, targetPath);
+                    }
+                    else if (Directory.Exists(sourcePath))
+                    {
+                        var folderName = Path.GetFileName(sourcePath);
+
+                        var finalName = GetNextAvailableFolderName(targetFolder, folderName);
+                        var targetPath = Path.Combine(targetFolder, finalName);
+
+                        Directory.Move(sourcePath, targetPath);
+                    }
                 }
-                // Folder copy
-                else if (Directory.Exists(sourcePath))
+                // 📄 COPY (your existing behavior)
+                else
                 {
-                    CopyFolderWithRename(sourcePath, targetFolder);
+                    if (System.IO.File.Exists(sourcePath))
+                    {
+                        CopyFileWithRename(sourcePath, targetFolder);
+                    }
+                    else if (Directory.Exists(sourcePath))
+                    {
+                        CopyFolderWithRename(sourcePath, targetFolder);
+                    }
                 }
             }
 

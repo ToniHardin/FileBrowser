@@ -170,7 +170,8 @@ pasteBtn.addEventListener("click", async () => {
         },
         body: JSON.stringify({
             targetPath: targetPath,
-            items: clipboardItems.map(x => x.path)
+            items: clipboardItems.map(x => x.path),
+            mode: clipboardMode
         })
     });
 
@@ -222,20 +223,38 @@ renameBtn.addEventListener("click", async () => {
 });
 
 deleteBtn.addEventListener("click", async () => {
+
     if (selectedItems.length === 0) return;
 
-    if (!confirm(`Delete ${selectedItems.length} selected item(s)?`))
-        return;
+    const deletedNames = [];
 
     for (const item of selectedItems) {
-        await fetch(
+        const response = await fetch(
             `/api/files/delete?path=${encodeURIComponent(item.path)}`,
             { method: "DELETE" }
         );
+
+        if (response.ok) {
+            deletedNames.push(item.name);
+        } else {
+            console.error("Failed to delete:", item.name);
+        }
     }
 
+    // 🧹 Reset selection
     selectedItems = [];
+
     updateButtons();
+
+    // 📢 Update clipboardStatus instead of popup
+    if (deletedNames.length === 1) {
+        clipboardStatus.innerText = `Deleted: ${deletedNames[0]}`;
+    } else if (deletedNames.length > 1) {
+        clipboardStatus.innerText = `Deleted ${deletedNames.length} items`;
+    } else {
+        clipboardStatus.innerText = "No items deleted";
+    }
+
     loadDirectory();
 });
 
