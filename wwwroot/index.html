@@ -1,0 +1,56 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>File Browser</title>
+
+    <link rel="stylesheet" href="/css/site.css" />
+</head>
+<body>
+
+    <input type="file" id="fileInput" hidden>
+
+    <button id="openBtn">Open File Browser</button>
+
+    <div id="modal">
+        <div id="dialog">
+
+            <div class="toolbar">
+                <button id="closeBtn" title="Close">&#10005;</button>
+            </div>
+
+            <h2>File Browser</h2>
+
+            <div class="command-bar">
+                <button id="uploadBtn">&#11014; Upload</button>
+                <button id="newFolderBtn">&#128193; New Folder</button>
+                <button id="copyBtn">&#128209; Copy</button>
+                <button id="cutBtn">&#9986; Cut</button>
+                <button id="pasteBtn">&#128203; Paste</button>
+                <button id="renameBtn">&#9998; Rename</button>
+                <button id="deleteBtn">&#128465; Delete</button>
+
+                <div id="searchWrap">
+                    <input type="text"
+                           id="searchBox"
+                           placeholder="Search Storage" />
+
+                    <span id="clearSearchBtn">&#10005;</span>
+                    <span id="searchBtn">&#128269;</span>
+                </div>
+            </div>
+
+            <div id="clipboardStatus"></div>
+
+            <div id="breadcrumbs"></div>
+
+            <div id="list"></div>
+            <div id="stats"></div>
+        </div>
+    </div>
+
+    <script src="/js/site.js"></script>
+
+</body>
+</html>

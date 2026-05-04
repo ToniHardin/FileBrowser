@@ -1,0 +1,304 @@
+﻿/* ==================================================
+   THEME VARIABLES
+================================================== */
+
+:root {
+    --bg-page: #111827;
+    --bg-dialog: #1f2937;
+    --bg-toolbar: #111827;
+    --bg-button: #374151;
+    --bg-button-hover: #4b5563;
+    --bg-row-hover: #273549;
+    --bg-search: #111827;
+    --text-main: #f3f4f6;
+    --text-muted: #d1d5db;
+    --text-placeholder: #9ca3af;
+    --text-link: #60a5fa;
+    --border: #374151;
+    --primary: #2563eb;
+    --primary-hover: #1d4ed8;
+    --danger: #ef4444;
+    --danger-hover: #dc2626;
+    --shadow: 0 20px 40px rgba(0,0,0,.45);
+    --radius: 8px;
+    --radius-lg: 10px;
+    --transition: 0.15s ease;
+}
+
+/* ==================================================
+   PAGE
+================================================== */
+
+body {
+    margin: 0;
+    padding: 30px;
+    font-family: "Segoe UI", Arial, sans-serif;
+    background: var(--bg-page);
+    color: var(--text-main);
+}
+
+/* ==================================================
+   OPEN BUTTON
+================================================== */
+
+#openBtn {
+    padding: 12px 18px;
+    border: none;
+    border-radius: var(--radius);
+    background: var(--primary);
+    color: white;
+    cursor: pointer;
+    transition: var(--transition);
+}
+
+    #openBtn:hover {
+        background: var(--primary-hover);
+    }
+
+/* ==================================================
+   MODAL
+================================================== */
+
+#modal {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,.55);
+    z-index: 1000;
+}
+
+/* ==================================================
+   DIALOG
+================================================== */
+
+#dialog {
+    width: 1100px;
+    max-width: calc(100vw - 40px);
+    height: 82vh;
+    margin: 40px auto;
+    background: var(--bg-dialog);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow);
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+}
+
+/* ==================================================
+   TOOLBAR
+================================================== */
+
+.toolbar {
+    display: flex;
+    justify-content: flex-end;
+    padding: 12px;
+    background: var(--bg-toolbar);
+    border-bottom: 1px solid var(--border);
+}
+
+#closeBtn {
+    width: 38px;
+    height: 38px;
+    padding: 0;
+    border: none;
+    border-radius: 8px;
+    background: transparent;
+    color: var(--text-muted);
+    font-size: 22px;
+    line-height: 1;
+    cursor: pointer;
+    transition: var(--transition);
+}
+
+    #closeBtn:hover {
+        background: var(--bg-button);
+        color: white;
+    }
+
+/* ==================================================
+   TITLE
+================================================== */
+
+h2 {
+    margin: 18px 20px 14px;
+    font-size: 24px;
+    font-weight: 600;
+}
+
+/* ==================================================
+   COMMAND BAR
+================================================== */
+
+.command-bar {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 12px 20px;
+    background: var(--bg-toolbar);
+    border-bottom: 1px solid var(--border);
+}
+
+    .command-bar button {
+        height: 36px;
+        padding: 0 14px;
+        border-radius: 8px;
+        border: 1px solid var(--border);
+        background: var(--bg-button);
+        color: white;
+        font-size: 14px;
+        display: flex;
+        align-items: center;
+        gap: 6px;
+    }
+
+        .command-bar button:hover:not(:disabled) {
+            background: var(--bg-button-hover);
+        }
+
+        .command-bar button:disabled {
+            opacity: .45;
+            cursor: not-allowed;
+        }
+
+/* ==================================================
+   SEARCH CONTROL
+================================================== */
+
+#searchWrap {
+    margin-left: auto;
+    width: 320px;
+    height: 38px;
+    display: flex;
+    align-items: center;
+    background: var(--bg-search);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    overflow: hidden;
+}
+
+#searchBox {
+    flex: 1;
+    height: 100%;
+    border: none;
+    outline: none;
+    background: transparent;
+    color: var(--text-main);
+    padding: 0 12px;
+    font-size: 14px;
+}
+
+    #searchBox::placeholder {
+        color: var(--text-placeholder);
+    }
+
+#clearSearchBtn {
+    display: none;
+}
+
+#clearSearchBtn,
+#searchBtn {
+    width: 34px;
+    text-align: center;
+    cursor: pointer;
+    user-select: none;
+    color: var(--text-muted);
+    transition: var(--transition);
+}
+
+    #clearSearchBtn:hover,
+    #searchBtn:hover {
+        color: white;
+        background: var(--bg-button-hover);
+    }
+
+/* ==================================================
+   STATUS
+================================================== */
+
+#clipboardStatus {
+    min-height: 24px;
+    padding: 10px 20px 0;
+    font-size: 14px;
+    color: var(--text-muted);
+}
+
+/* ==================================================
+   BREADCRUMBS
+================================================== */
+
+#breadcrumbs {
+    padding: 12px 20px;
+    font-size: 14px;
+    background: var(--bg-toolbar);
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 6px;
+}
+
+.crumb {
+    color: var(--text-muted);
+    cursor: pointer;
+    padding: 4px 8px;
+    border-radius: 6px;
+    transition: var(--transition);
+}
+
+    .crumb:hover {
+        background: var(--bg-button);
+        color: white;
+        text-decoration: none;
+    }
+
+.separator {
+    color: var(--text-placeholder);
+    margin: 0 2px;
+}
+
+/* ==================================================
+   FILE LIST
+================================================== */
+
+#list {
+    flex: 1;
+    overflow-y: auto;
+    padding: 10px 0;
+}
+
+.row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 20px;
+    border-bottom: 1px solid var(--border);
+}
+
+    .row:hover {
+        background: var(--bg-row-hover);
+    }
+
+    .row span {
+        flex: 1;
+        cursor: pointer;
+    }
+
+    .row.selected {
+        background: #334155;
+    }
+
+        .row.selected:hover {
+            background: #3b4759;
+        }
+
+/* ==================================================
+   FOOTER
+================================================== */
+
+#stats {
+    padding: 12px 20px;
+    font-size: 13px;
+    color: var(--text-muted);
+    background: var(--bg-toolbar);
+    border-top: 1px solid var(--border);
+}
