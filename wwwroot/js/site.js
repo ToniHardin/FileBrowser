@@ -131,39 +131,71 @@ cutBtn.addEventListener("click", () => {
 
 pasteBtn.addEventListener("click", async () => {
 
-    if (clipboardItems.length === 0)
-        return;
+    if (!clipboardItems || clipboardItems.length === 0) return;
 
-    const endpoint =
-        clipboardMode === "cut"
-            ? "/api/files/move"
-            : "/api/files/paste";
+    // 🔍 Helper: normalize paths for safe comparison
+    function normalize(path) {
+        return (path || "")
+            .replace(/\\/g, "/")   // normalize slashes
+            .replace(/\/+$/, "")   // remove trailing slash
+            .toLowerCase();
+    }
 
-    const payload = {
-        targetPath: currentPath,
-        items: clipboardItems.map(x => x.path)
-    };
+    // 🔍 Helper: check if child is inside parent
+    function isSubPath(parent, child) {
+        parent = normalize(parent);
+        child = normalize(child);
 
-    const response = await fetch(endpoint, {
+        return child === parent || child.startsWith(parent + "/");
+    }
+
+    const targetPath = currentPath || "";
+
+    // 🚫 VALIDATION LOOP (frontend UX protection)
+    for (const item of clipboardItems) {
+
+        const sourcePath = item.path;
+
+        // Prevent paste into itself or subfolder
+        if (isSubPath(sourcePath, targetPath)) {
+            alert("Cannot paste a folder into itself or its subdirectory.");
+            return;
+        }
+
+        // Prevent same directory paste
+        const parentPath = normalize(sourcePath).split("/").slice(0, -1).join("/");
+
+        if (parentPath === normalize(targetPath)) {
+            alert("Source and destination are the same.");
+            return;
+        }
+    }
+
+    // 🚀 CALL BACKEND
+    const response = await fetch("/api/files/paste", {
         method: "POST",
         headers: {
             "Content-Type": "application/json"
         },
-        body: JSON.stringify(payload)
+        body: JSON.stringify({
+            targetPath: targetPath,
+            items: clipboardItems.map(x => x.path)
+        })
     });
 
-    const text = await response.text();
-
     if (!response.ok) {
-        alert("Paste failed: " + text);
+        const msg = await response.text();
+        alert("Paste failed: " + msg);
         return;
     }
 
+    // 🧹 CLEAR CLIPBOARD + REFRESH UI
     clipboardItems = [];
     clipboardMode = "";
 
-    updateButtons();
     updateClipboardStatus();
+    updateButtons();
+
     loadDirectory();
 });
 

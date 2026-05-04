@@ -262,6 +262,20 @@ namespace FileBrowser.Controllers
             {
                 var sourcePath = _pathService.GetSafePath(relativePath);
 
+                // Prevent pasting into itself or subfolder
+                if (IsSubPath(sourcePath, targetFolder))
+                {
+                    return BadRequest("Cannot copy or move a folder into itself or its subdirectory.");
+                }
+
+                // Prevent same location paste
+                var sourceParent = Path.GetDirectoryName(sourcePath);
+
+                if (string.Equals(sourceParent, targetFolder, StringComparison.OrdinalIgnoreCase))
+                {
+                    return BadRequest("Source and destination are the same.");
+                }
+
                 if (System.IO.File.Exists(sourcePath))
                 {
                     CopyFileWithRename(sourcePath, targetFolder);
@@ -432,6 +446,15 @@ namespace FileBrowser.Controllers
             }
         }
 
+        private bool IsSubPath(string parent, string child)
+        {
+            var parentPath = Path.GetFullPath(parent)
+                .TrimEnd(Path.DirectorySeparatorChar) + Path.DirectorySeparatorChar;
 
+            var childPath = Path.GetFullPath(child)
+                .TrimEnd(Path.DirectorySeparatorChar) + Path.DirectorySeparatorChar;
+
+            return childPath.StartsWith(parentPath, StringComparison.OrdinalIgnoreCase);
+        }
     }
 }
