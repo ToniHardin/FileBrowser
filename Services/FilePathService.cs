@@ -7,16 +7,16 @@ namespace FileBrowser.Services
     {
         private readonly string _root;
 
-public FilePathService(IOptions<FileBrowserOptions> options)
-{
-    var basePath = Directory.GetCurrentDirectory();
+        public FilePathService(IOptions<FileBrowserOptions> options)
+        {
+            var basePath = Directory.GetCurrentDirectory();
 
             var configuredPath = options.Value.RootPath ?? "Storage";
 
-    _root = Path.GetFullPath(Path.Combine(basePath, configuredPath));
+            _root = Path.GetFullPath(Path.Combine(basePath, configuredPath));
 
-    Directory.CreateDirectory(_root);
-}
+            Directory.CreateDirectory(_root);
+        }
 
         public string GetSafePath(string relativePath)
         {

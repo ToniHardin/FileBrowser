@@ -133,20 +133,20 @@ pasteBtn.addEventListener("click", async () => {
 
     if (!clipboardItems || clipboardItems.length === 0) return;
 
-    // 🔍 Helper: normalize paths for safe comparison
+    // 🔍 Normalize paths
     function normalize(path) {
         return (path || "")
-            .replace(/\\/g, "/")   // normalize slashes
-            .replace(/\/+$/, "")   // remove trailing slash
+            .replace(/\\/g, "/")
+            .replace(/\/+$/, "")
             .toLowerCase();
     }
 
-    // 🔍 Helper: check if child is inside parent
-    function isSubPath(parent, child) {
-        parent = normalize(parent);
-        child = normalize(child);
+    // 🚫 Check invalid move: self or child folder
+    function isInvalidMove(source, target) {
+        source = normalize(source);
+        target = normalize(target);
 
-        return child === parent || child.startsWith(parent + "/");
+        return source === target || target.startsWith(source + "/");
     }
 
     const targetPath = currentPath || "";
@@ -156,17 +156,8 @@ pasteBtn.addEventListener("click", async () => {
 
         const sourcePath = item.path;
 
-        // Prevent paste into itself or subfolder
-        if (isSubPath(sourcePath, targetPath)) {
-            alert("Cannot paste a folder into itself or its subdirectory.");
-            return;
-        }
-
-        // Prevent same directory paste
-        const parentPath = normalize(sourcePath).split("/").slice(0, -1).join("/");
-
-        if (parentPath === normalize(targetPath)) {
-            alert("Source and destination are the same.");
+        if (isInvalidMove(sourcePath, targetPath)) {
+            alert("Cannot copy or move a folder into itself or its subdirectory.");
             return;
         }
     }
@@ -481,7 +472,6 @@ function updateSearchClearButton() {
     }
 
 }
-
 
 
 

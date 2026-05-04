@@ -159,7 +159,7 @@ namespace FileBrowser.Controllers
             var fileName = Path.GetFileName(fullPath);
 
             return File(fileBytes, "application/octet-stream", fileName);
-        }     
+        }
 
         [HttpDelete("delete")]
         public IActionResult Delete([FromQuery] string path)
@@ -184,7 +184,7 @@ namespace FileBrowser.Controllers
             }
 
             return NotFound("File or folder not found");
-        }        
+        }
 
         [HttpPost("create-folder")]
         public IActionResult CreateFolder([FromQuery] string? path)
@@ -262,24 +262,18 @@ namespace FileBrowser.Controllers
             {
                 var sourcePath = _pathService.GetSafePath(relativePath);
 
-                // Prevent pasting into itself or subfolder
-                if (IsSubPath(sourcePath, targetFolder))
+                // 🚫 ONLY VALIDATION NEEDED
+                if (IsInvalidMove(sourcePath, targetFolder))
                 {
-                    return BadRequest("Cannot copy or move a folder into itself or its subdirectory.");
+                    return BadRequest("Cannot move or copy a folder into itself or its subdirectory.");
                 }
 
-                // Prevent same location paste
-                var sourceParent = Path.GetDirectoryName(sourcePath);
-
-                if (string.Equals(sourceParent, targetFolder, StringComparison.OrdinalIgnoreCase))
-                {
-                    return BadRequest("Source and destination are the same.");
-                }
-
+                // File copy
                 if (System.IO.File.Exists(sourcePath))
                 {
                     CopyFileWithRename(sourcePath, targetFolder);
                 }
+                // Folder copy
                 else if (Directory.Exists(sourcePath))
                 {
                     CopyFolderWithRename(sourcePath, targetFolder);
@@ -446,15 +440,14 @@ namespace FileBrowser.Controllers
             }
         }
 
-        private bool IsSubPath(string parent, string child)
+        private bool IsInvalidMove(string source, string target)
         {
-            var parentPath = Path.GetFullPath(parent)
-                .TrimEnd(Path.DirectorySeparatorChar) + Path.DirectorySeparatorChar;
+            var src = Path.GetFullPath(source).TrimEnd(Path.DirectorySeparatorChar);
+            var tgt = Path.GetFullPath(target).TrimEnd(Path.DirectorySeparatorChar);
 
-            var childPath = Path.GetFullPath(child)
-                .TrimEnd(Path.DirectorySeparatorChar) + Path.DirectorySeparatorChar;
-
-            return childPath.StartsWith(parentPath, StringComparison.OrdinalIgnoreCase);
+            // same folder OR inside folder
+            return string.Equals(src, tgt, StringComparison.OrdinalIgnoreCase)
+                || tgt.StartsWith(src + Path.DirectorySeparatorChar, StringComparison.OrdinalIgnoreCase);
         }
     }
 }
